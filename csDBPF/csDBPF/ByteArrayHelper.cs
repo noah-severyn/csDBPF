@@ -190,7 +190,14 @@ namespace csDBPF {
             if (encoding == DBPF.Encoding.Binary) {
                 return BinaryPrimitives.ReadInt32BigEndian(data.AsSpan(offset));
             } else {
-                _ = int.TryParse(ToAString(data, offset, length), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int result);
+                var val = ToAString(data, offset, length);
+                NumberStyles style;
+                if (val.Contains("0x")) {
+                    style = NumberStyles.HexNumber;
+                } else {
+                    style = NumberStyles.Number;
+                }
+                _ = int.TryParse(val, style, CultureInfo.InvariantCulture, out int result);
                 return result;
             }
         }
