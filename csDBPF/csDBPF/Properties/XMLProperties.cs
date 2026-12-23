@@ -10,13 +10,10 @@ namespace csDBPF.Properties {
 	/// </summary>
 	public static class XMLProperties {
 
-        private static readonly List<XMLExemplarProperty> _allProperties = [];
-        /// <summary>
-        /// List of all properties included in new_properties.xml. This file stores useful and human friendly information about the properties including name, min/max value, default values, etc.
-        /// </summary>
-        public static List<XMLExemplarProperty> AllProperties {
-            get { return _allProperties; }
-        }
+		/// <summary>
+		/// List of all properties included in new_properties.xml. This file stores useful and human friendly information about the properties including name, min/max value, default values, etc.
+		/// </summary>
+		public static List<XMLExemplarProperty> AllProperties { get; } = [];
 
 
 
@@ -53,18 +50,12 @@ namespace csDBPF.Properties {
 					TryXAttributeExists(prop, "MaxValue"),
 					uint.TryParse(TryXAttributeExists(prop, "Step"), out uint u3) ? u3 : null
 				);
-                _allProperties.Add(exmp);
+                AllProperties.Add(exmp);
 			}
 		}
-
-
-
         /// <summary>
-        /// Generic helper function to determine if the XAttribute exists for the given XElement and return its value if it does, or null if not.
+        /// Generic helper function to determine if the XAttribute exists for the given XElement and return its value if it does, or <see langword="null"/> if not.
         /// </summary>
-        /// <param name="element"><see cref="XElement"/> to examine</param>
-        /// <param name="xname">Name of <see cref="XAttribute"/> to look for. Represents the <see cref="XName"/>.</param>
-        /// <returns><see cref="XAttribute.Value"/> if XAttribute exists; null otherwise</returns>
         private static string? TryXAttributeExists(XElement element, string xname) {
 			XAttribute? xattr = element.Attribute(xname);
 			if (xattr == null) {
@@ -76,41 +67,57 @@ namespace csDBPF.Properties {
 
 
 		/// <summary>
-		/// Queries new_properties.xml and returns the exemplar property (PROPERTY) element matching the specified ID.
+		/// Queries properties from new_properties.xml and returns the exemplar property (PROPERTY) element matching the specified id.
 		/// </summary>
-		/// <param name="id">Property ID to lookup</param>
-		/// <returns>A matching XMLExemplarProperty</returns>
+		/// <param name="id">Property id to lookup</param>
+		/// <returns>A matching xml property</returns>
 		public static XMLExemplarProperty GetXMLProperty(uint id) {
-			IEnumerable<XMLExemplarProperty> matchingPropery = from prop in _allProperties
-                                                               where prop.ID == id
-															   select prop;
-			return matchingPropery.First(); //Because of the filter there will always only be one result
+			return AllProperties.First(p => p.ID == id);
         }
-		/// <summary>
-		/// Queries new_properties.xml and returns the exemplar property (PROPERTY) element matching the specified Name.
-		/// </summary>
-		/// <param name="name">Name to lookup. Case INsensitive. Spaces are ignored</param>
-		/// <returns>A matching XMLExemplarProperty</returns>
-		/// <remarks>
-		/// Spaces and case sensitivity are ignored due to inconsistencies in how the Name field is saved in the xml file.
-		/// </remarks>
-		public static XMLExemplarProperty GetXMLProperty(string name) {
-			IEnumerable<XMLExemplarProperty> matchingPropery = from prop in _allProperties
-															   where prop.Name.ToLower().Replace(" ","") == name.ToLower().Replace(" ", "")
-															   select prop;
-			return matchingPropery.First(); //Because of the filter there will always only be one result
+        /// <summary>
+        /// Queries properties from new_properties.xml and returns the exemplar property (PROPERTY) element matching the specified id.
+        /// </summary>
+		/// <param name="properties">List of properties to query</param>
+        /// <param name="id">Property id to lookup</param>
+        /// <returns>A matching xml property</returns>
+        public static XMLExemplarProperty GetXMLProperty(this List<XMLExemplarProperty> properties, uint id) {
+            return properties.First(p => p.ID == id);
         }
 
+        /// <summary>
+        /// Queries new_properties.xml and returns the exemplar property (PROPERTY) element matching the specified Name.
+        /// </summary>
+        /// <param name="name">Name to lookup</param>
+        /// <returns>A matching xml property</returns>
+        /// <remarks>
+        /// Spaces and case sensitivity are ignored due to inconsistencies in how the Name field is saved in the xml file.
+        /// </remarks>
+        public static XMLExemplarProperty GetXMLProperty(string name) {
+			return AllProperties.First(p => p.Name.Replace(" ", "").Equals(name.Replace(" ", ""), StringComparison.OrdinalIgnoreCase));
+        }
+        /// <summary>
+        /// Queries new_properties.xml and returns the exemplar property (PROPERTY) element matching the specified Name.
+        /// </summary>
+        /// <param name="properties">List of properties to query</param>
+        /// <param name="name">Name to lookup</param>
+        /// <returns>A matching xml property</returns>
+        /// <remarks>
+        /// Spaces and case sensitivity are ignored due to inconsistencies in how the Name field is saved in the xml file.
+        /// </remarks>
+        public static XMLExemplarProperty GetXMLProperty(this List<XMLExemplarProperty> properties, string name) {
+            return properties.First(p => p.Name.Replace(" ", "").Equals(name.Replace(" ", ""), StringComparison.OrdinalIgnoreCase));
+        }
 
 
-		/// <summary>
-		/// Look up a given property and return its identifier.
-		/// </summary>
-		/// <param name="nameToFind">Property name</param>
-		/// <remarks>Match is *not* case sensitive and will disregard spaces because some property names have spaces and others are camel cased.</remarks>
-		/// <returns>Property ID if found; 0 otherwise</returns>
-		public static uint GetPropertyID(string nameToFind) {
-			foreach (XMLExemplarProperty property in _allProperties) {
+
+        /// <summary>
+        /// Look up a given property and return its identifier.
+        /// </summary>
+        /// <param name="nameToFind">Property name</param>
+        /// <remarks>Match is *not* case sensitive and will disregard spaces because some property names have spaces and others are camel cased.</remarks>
+        /// <returns>Property ID if found; 0 otherwise</returns>
+        public static uint GetPropertyID(string nameToFind) {
+			foreach (XMLExemplarProperty property in AllProperties) {
 				if (property.Name.ToLower().Replace(" ", "") == nameToFind.ToLower().Replace(" ", "")) {
 					return property.ID;
 				}
