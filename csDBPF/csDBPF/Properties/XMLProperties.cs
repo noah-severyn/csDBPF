@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Xml.Linq;
 
@@ -8,10 +9,8 @@ namespace csDBPF {
 	/// Static class for interfacing with new_properties.xml file through <see cref="XMLExemplarProperty"/> objects.
 	/// </summary>
 	public static class XMLProperties {
-        //TODO - make new_properties.xml path relative
-        private const string xmlPath = "C:\\source\\repos\\csDBPF\\csDBPF\\csDBPF\\Properties\\new_properties.xml";
 
-        private static readonly List<XMLExemplarProperty> _allProperties = new List<XMLExemplarProperty>();
+        private static readonly List<XMLExemplarProperty> _allProperties = [];
         /// <summary>
         /// List of all properties included in new_properties.xml. This file stores useful and human friendly information about the properties including name, min/max value, default values, etc.
         /// </summary>
@@ -27,33 +26,32 @@ namespace csDBPF {
         /// <remarks>
         /// The XML structure is as follows: each XML tag is an XElement (element). Each element can have one or more XAttributes (attributes) which help describe the element. See new_properties.xsd for required vs optional attributes for Properties.
         /// </remarks>
+		/// <exception cref="InvalidOperationException">Thrown if new_properties.xml cannot be found.</exception>
         static XMLProperties() {
-			//string outPutDirectory = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-			//string outPutDirectory = AppDomain.CurrentDomain.BaseDirectory;
-            //string xmlPath = Path.Combine(outPutDirectory, "Properties\\new_properties.xml");
+            using Stream? stream = typeof(XMLProperties).Assembly.GetManifestResourceStream("csDBPF.Properties.new_properties.xml") ?? throw new InvalidOperationException("Could not find new_properties.xml");
 
             //Use the much simpler XElement instead of XDocument which has fewer methods and properties to worry about.
-            XElement xml = XElement.Load(xmlPath);
+            XElement xml = XElement.Load(stream);
 			IEnumerable<XElement> exemplarProperties = from prop in xml.Elements("PROPERTIES").Elements("PROPERTY")
 													   select prop;
 
 			foreach (XElement prop in exemplarProperties) {
-				uint id = Convert.ToUInt32(prop.Attribute("ID").Value, 16);
+                uint id = Convert.ToUInt32(prop.Attribute("ID")?.Value, 16);
 
                 //For the rest of the attributes, we do not know which ones will exist for a property ahead of time, so directly setting them from the constructor results in a null reference exception. Examine then set each one individually.
                 //See https://stackoverflow.com/a/44929328/10802255. This is kind of hideous, but we are first checking if the XAttribute exists. If it does exist then a string value is returned; null is returned if it does not exist. Throw this returned value into the TryParse. Since we have to deal with the possibility of the value being null and TryParse can only out non-nullable values, we need to check the result of TryParse whether it was successful or not. If it was successful we just return the out value, if it was not successful we finally just return null. 
                 XMLExemplarProperty exmp = new XMLExemplarProperty(
 					id,
-					prop.Attribute("Name").Value,
-					DBPFProperty.LookupDataType(prop.Attribute("Type").Value),
-					prop.Attribute("ShowAsHex").Value == "Y",
-					short.TryParse((string) TryXAttributeExists(prop, "Count"), out short s) ? s : null,
-					(string) TryXAttributeExists(prop, "Default"),
-					int.TryParse((string) TryXAttributeExists(prop, "MinLength"), out int i1) ? i1 : null,
-					int.TryParse((string) TryXAttributeExists(prop, "MaxLength"), out int i2) ? i2 : null,
-					(string) TryXAttributeExists(prop, "MinValue"),
-					(string) TryXAttributeExists(prop, "MaxValue"),
-					uint.TryParse((string) TryXAttributeExists(prop, "Step"), out uint u3) ? u3 : null
+					prop.Attribute("Name")?.Value ?? string.Empty,	
+					DBPFProperty.LookupDataType(prop.Attribute("Type")?.Value ?? string.Empty),
+					prop.Attribute("ShowAsHex")?.Value == "Y",
+					short.TryParse(TryXAttributeExists(prop, "Count"), out short s) ? s : null,
+					TryXAttributeExists(prop, "Default"),
+					int.TryParse(TryXAttributeExists(prop, "MinLength"), out int i1) ? i1 : null,
+					int.TryParse(TryXAttributeExists(prop, "MaxLength"), out int i2) ? i2 : null,
+					TryXAttributeExists(prop, "MinValue"),
+					TryXAttributeExists(prop, "MaxValue"),
+					uint.TryParse(TryXAttributeExists(prop, "Step"), out uint u3) ? u3 : null
 				);
                 _allProperties.Add(exmp);
 			}
@@ -61,14 +59,14 @@ namespace csDBPF {
 
 
 
-		/// <summary>
-		/// Generic helper function to determine if the XAttribute exists for the given XElement and return its value if it does, or null if not.
-		/// </summary>
-		/// <param name="element"><see cref="XElement"/> to examine</param>
-		/// <param name="xname">Name of <see cref="XAttribute"/> to look for. Represents the <see cref="XName"/>.</param>
-		/// <returns><see cref="XAttribute.Value"/> if XAttribute exists; null otherwise</returns>
-		private static object TryXAttributeExists(XElement element, string xname) {
-			XAttribute xattr = element.Attribute(xname);
+        /// <summary>
+        /// Generic helper function to determine if the XAttribute exists for the given XElement and return its value if it does, or null if not.
+        /// </summary>
+        /// <param name="element"><see cref="XElement"/> to examine</param>
+        /// <param name="xname">Name of <see cref="XAttribute"/> to look for. Represents the <see cref="XName"/>.</param>
+        /// <returns><see cref="XAttribute.Value"/> if XAttribute exists; null otherwise</returns>
+        private static string? TryXAttributeExists(XElement element, string xname) {
+			XAttribute? xattr = element.Attribute(xname);
 			if (xattr == null) {
 				return null;
 			}

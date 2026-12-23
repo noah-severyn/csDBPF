@@ -47,7 +47,7 @@ namespace csDBPF {
         /// <summary>
         /// Default value(s) for this property. Optional.
         /// </summary>
-        public List<string> DefaultValue { get; private set; }
+        public List<string>? DefaultValue { get; private set; }
 		/// <summary>
 		/// Minimum number of values for this property. Optional.
 		/// </summary>
@@ -59,11 +59,11 @@ namespace csDBPF {
         /// <summary>
         /// Minimum value for each value of this property. Optional
         /// </summary>
-        public string MinValue { get; private set; }
+        public string? MinValue { get; private set; }
         /// <summary>
         /// Maximum value for each value of this property. Optional
         /// </summary>
-        public string MaxValue { get; private set; }
+        public string? MaxValue { get; private set; }
         /// <summary>
         /// Each value is incremented by this number. Optional.
         /// </summary>
@@ -72,16 +72,16 @@ namespace csDBPF {
 
 
         /// <summary>
-        /// Create a DBPFExemplarProperty with all required arguments set to null and all optional arguments set to null.
+        /// Create a DBPFExemplarProperty with all required arguments set to non-null values and all optional arguments set to <see langword="null"/>.
         /// </summary>
         internal XMLExemplarProperty() {
 			ID = 0;
-			Name = null;
+			Name = string.Empty;
 			DataType = DBPFProperty.PropertyDataType.UNKNOWN;
 			ShowAsHex = true;
 		}
         /// <summary>
-        /// Create a DBPFExemplarProperty with the specified required arguments and all optional arguments set to null.
+        /// Create a DBPFExemplarProperty with the specified required arguments and all optional arguments set to <see langword="null"/>.
         /// </summary>
         /// <param name="id"></param>
         /// <param name="name"></param>
@@ -107,7 +107,7 @@ namespace csDBPF {
         /// <param name="minValue">Minimum allowed value</param>
         /// <param name="maxValue">Maximum allowed value</param>
         /// <param name="step"></param>
-        internal XMLExemplarProperty(uint id, string name, DBPFProperty.PropertyDataType type, bool showAsHex, short? count = null, string defaultValue = null, int? minLength = null, int? maxLength = null, string minValue = null, string maxValue = null, uint? step = null) {
+        internal XMLExemplarProperty(uint id, string name, DBPFProperty.PropertyDataType type, bool showAsHex, short? count = null, string? defaultValue = null, int? minLength = null, int? maxLength = null, string? minValue = null, string? maxValue = null, uint? step = null) {
 			ID = id;
 			Name = name;
 			DataType = type;
@@ -122,7 +122,7 @@ namespace csDBPF {
 			if (defaultValue == null) {
 				DefaultValue = null;
 			} else {
-				DefaultValue = new List<string>(defaultValue.Split(" "));
+				DefaultValue = [.. defaultValue.Split(" ")];
 			}
 
 			MinLength = minLength;
