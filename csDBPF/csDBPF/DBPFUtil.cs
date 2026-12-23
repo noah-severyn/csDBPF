@@ -31,10 +31,11 @@ namespace csDBPF {
         private static readonly byte[] DBPF = [0x44, 0x42, 0x50, 0x46];
 
         /// <summary>
-        /// Determine if a file is a DBPF file via its extension, or optionally examining the file's first four bytes for the magic identifier instead.
+        /// Determine if a file is an SC4 file via its extension.
         /// </summary>
         /// <param name="filePath">Full file path to examine</param>
         /// <returns><see langword="true"/> if file is a SC4 file; otherwise, <see langword="false"/></returns>
+        /// <remarks>This differs from to <see cref="IsDBPF(string, bool)"/> in that it will return true for non-DBPF files like <c>.dll</c> and <c>.ini</c></remarks>
         public static bool IsSC4File(this string filePath) {
             string extension = Path.GetExtension(filePath);
             return SC4Extensions.Contains(extension);
