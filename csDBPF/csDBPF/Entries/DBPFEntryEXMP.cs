@@ -71,19 +71,15 @@ namespace csDBPF {
 			if (IsDecoded) return;
             
 			byte identifier;
+            byte[] dData;
             if (IsCompressed) {
                 identifier = ByteData[13];
+                dData = QFS.Decompress(ByteData);
             } else {
                 identifier = ByteData[3];
+                dData = ByteData;
             }
             Encoding = (identifier == 0x54) ? DBPF.Encoding.Text : DBPF.Encoding.Binary; //0x54 = T, 0x42 = B
-
-			byte[] dData;
-			if (QFS.IsCompressed(ByteData)) {
-				dData = QFS.Decompress(ByteData);
-			} else {
-				dData = ByteData;
-			}
 
 			//Read cohort TGI info and determine the number of properties in this entry
 			uint parentCohortTID;
