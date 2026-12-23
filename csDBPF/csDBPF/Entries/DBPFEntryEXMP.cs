@@ -38,6 +38,7 @@ namespace csDBPF {
         public DBPFEntryEXMP(TGI tgi) : base(tgi) {
             ListOfProperties = [];
             ParentCohort = new TGI(DBPFTGI.BLANKTGI);
+            IsDecoded = true;
         }
 
         //TODO add constructor for only listofprop, tgi+listofprop, tgi+parent, tgi+listofprop+parent
@@ -67,18 +68,18 @@ namespace csDBPF {
         /// <remarks>
         /// Use when reading from a file.
         /// </remarks>
-        public override void Decode() {
+		public override void Decode() {
 			if (IsDecoded) return;
-            
+
 			byte identifier;
-            byte[] dData;
-            if (IsCompressed) {
-                identifier = ByteData[13];
-                dData = QFS.Decompress(ByteData);
-            } else {
-                identifier = ByteData[3];
-                dData = ByteData;
-            }
+			byte[] dData;
+			if (IsCompressed) {
+				identifier = ByteData[13];
+				dData = QFS.Decompress(ByteData);
+			} else {
+				identifier = ByteData[3];
+				dData = ByteData;
+			}
             Encoding = (identifier == 0x54) ? DBPF.Encoding.Text : DBPF.Encoding.Binary; //0x54 = T, 0x42 = B
 
 			//Read cohort TGI info and determine the number of properties in this entry
@@ -105,8 +106,10 @@ namespace csDBPF {
 
 			if (propertyCount == 0) {
 				LogError("Entry contains 0 properties.");
-				return;
 			}
+
+			// Mark as decoded so subsequent Encode() calls work correctly
+			IsDecoded = true;
 
 			//Create the Property
 			DBPFProperty? property;
@@ -433,7 +436,7 @@ namespace csDBPF {
             else {
                 id += "QZB1###";
 
-                List<byte> bytes = new List<byte>();
+				List<byte> bytes = [];
                 bytes.AddRange(ByteArrayHelper.ToBytes(id, true));
                 bytes.AddRange(BitConverter.GetBytes(ParentCohort.TypeID));
                 bytes.AddRange(BitConverter.GetBytes(ParentCohort.GroupID));
@@ -446,7 +449,7 @@ namespace csDBPF {
                 UncompressedSize = (uint) ByteData.Length;
             }
 
-            ByteData = QFS.Compress(ByteData);
+            ByteData = QFS.Compress(ByteData) ?? ByteData;
         }
 
 
