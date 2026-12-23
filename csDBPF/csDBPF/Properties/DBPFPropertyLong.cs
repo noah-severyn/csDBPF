@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using csDBPF.Properties;
 using static csDBPF.DBPFProperty;
 
 namespace csDBPF {

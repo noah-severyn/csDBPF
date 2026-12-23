@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Xml.Linq;
 
-namespace csDBPF {
+namespace csDBPF.Properties {
 	/// <summary>
 	/// Static class for interfacing with new_properties.xml file through <see cref="XMLExemplarProperty"/> objects.
 	/// </summary>

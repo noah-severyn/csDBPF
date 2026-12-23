@@ -9,6 +9,7 @@ using System.Collections;
 using System.Linq;
 using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Formats.Bmp;
+using csDBPF.Properties;
 
 namespace csDBPF_Test {
     public class DBPFUnitTests {
