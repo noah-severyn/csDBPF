@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
+using csDBPF.Properties;
 
 namespace csDBPF {
 	/// <summary>
@@ -9,11 +10,6 @@ namespace csDBPF {
 	/// </summary>
 	/// <see href="https://wiki.sc4devotion.com/index.php?title=EXMP"/>
 	public class DBPFEntryEXMP : DBPFEntry {
-		/// <summary>
-		/// Stores if this entry has been decoded yet.
-		/// </summary>
-		private bool _isDecoded;
-
         /// <summary>
         /// The encoding type of this entry
         /// </summary>
@@ -43,6 +39,7 @@ namespace csDBPF {
         public DBPFEntryEXMP(TGI tgi) : base(tgi) {
             ListOfProperties = [];
             ParentCohort = new TGI(DBPFTGI.BLANKTGI);
+            IsDecoded = true;
         }
 
         //TODO add constructor for only listofprop, tgi+listofprop, tgi+parent, tgi+listofprop+parent
@@ -72,23 +69,19 @@ namespace csDBPF {
         /// <remarks>
         /// Use when reading from a file.
         /// </remarks>
-        public override void Decode() {
-			if (_isDecoded) return;
-            
-			byte identifier;
-            if (IsCompressed) {
-                identifier = ByteData[13];
-            } else {
-                identifier = ByteData[3];
-            }
-            Encoding = (identifier == 0x54) ? DBPF.Encoding.Text : DBPF.Encoding.Binary; //0x54 = T, 0x42 = B
+		public override void Decode() {
+			if (IsDecoded) return;
 
+			byte identifier;
 			byte[] dData;
-			if (QFS.IsCompressed(ByteData)) {
+			if (IsCompressed) {
+				identifier = ByteData[13];
 				dData = QFS.Decompress(ByteData);
 			} else {
+				identifier = ByteData[3];
 				dData = ByteData;
 			}
+            Encoding = (identifier == 0x54) ? DBPF.Encoding.Text : DBPF.Encoding.Binary; //0x54 = T, 0x42 = B
 
 			//Read cohort TGI info and determine the number of properties in this entry
 			uint parentCohortTID;
@@ -114,8 +107,10 @@ namespace csDBPF {
 
 			if (propertyCount == 0) {
 				LogError("Entry contains 0 properties.");
-				return;
 			}
+
+			// Mark as decoded so subsequent Encode() calls work correctly
+			IsDecoded = true;
 
 			//Create the Property
 			DBPFProperty? property;
@@ -414,7 +409,7 @@ namespace csDBPF {
 		/// <param name="compress">Whether to compress the ByteData. Default is FALSE</param>
         public override void Encode(bool compress = false) {
             //If not decoded then assumed no changes have been made to the entry → decompressed size and compressed size are unchanged
-            if (!_isDecoded) return;
+            if (!IsDecoded) return;
 
             string id;
             if (IsCohort) {
@@ -442,7 +437,7 @@ namespace csDBPF {
             else {
                 id += "QZB1###";
 
-                List<byte> bytes = new List<byte>();
+				List<byte> bytes = [];
                 bytes.AddRange(ByteArrayHelper.ToBytes(id, true));
                 bytes.AddRange(BitConverter.GetBytes(ParentCohort.TypeID));
                 bytes.AddRange(BitConverter.GetBytes(ParentCohort.GroupID));
@@ -455,7 +450,7 @@ namespace csDBPF {
                 UncompressedSize = (uint) ByteData.Length;
             }
 
-            ByteData = QFS.Compress(ByteData);
+            ByteData = QFS.Compress(ByteData) ?? ByteData;
         }
 
 

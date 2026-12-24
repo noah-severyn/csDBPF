@@ -31,7 +31,9 @@ jloup@gzip.org          madler@alumni.caltech.edu
 using System;
 using System.Numerics;
 
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace DBPFSharp {
+#pragma warning restore IDE0130 // Namespace does not match folder structure
     /// <summary>
     /// An implementation of the QFS/RefPack compression format used in SC4 DBPF files.
     /// </summary>
