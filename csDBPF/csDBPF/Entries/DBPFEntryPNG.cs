@@ -1,21 +1,16 @@
-﻿using System;
-using System.IO;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Png;
+﻿using System.IO;
+using ImageMagick;
 
 namespace csDBPF {
     /// <summary>
-    /// An implementation of <see cref="DBPFEntry"/> for PNG entries. Object data is stored in <see cref="PNGImage"/>.
+    /// An implementation of <see cref="DBPFEntry"/> for PNG entries. Object data is stored in <see cref="Image"/>.
     /// </summary>
     /// <see href="https://www.wiki.sc4devotion.com/index.php?title=PNG"/>
     public class DBPFEntryPNG : DBPFEntry {
-        private Image? _image;
         /// <summary>
         /// PNG image in this entry.
         /// </summary>
-        public Image? PNGImage {
-            get { return _image; }
-        }
+        public MagickImage? Image { get; private set; }
 
 
         /// <summary>
@@ -39,7 +34,7 @@ namespace csDBPF {
 
 
         /// <summary>
-		/// Sets the <see cref="PNGImage"/> property from this entry's byte sequence.
+		/// Sets the <see cref="Image"/> property from this entry's byte sequence.
 		/// </summary>
 		/// <remarks>
 		/// Use when reading from a file.
@@ -50,20 +45,20 @@ namespace csDBPF {
                 ByteData = QFS.Decompress(ByteData);
             }
 
-            _image = Image.Load(ByteData);
+            using var PNGImage = new MagickImage(ByteData);
             IsDecoded = true;
         }
 
         /// <summary>
-        /// Build <see cref="DBPFEntry.ByteData"/> from the current state of <see cref="PNGImage"/>.
+        /// Build <see cref="DBPFEntry.ByteData"/> from the current state of <see cref="Image"/>.
         /// </summary>
 		/// <param name="compress">This has no effect as PNG entries are always uncompressed</param>
         public override void Encode(bool compress = false) {
-            if (_image is null) return;
+            if (Image is null) return;
 
             using MemoryStream ms = new MemoryStream();
-            _image.Save(ms, new PngEncoder());
-            _image.Dispose();
+            Image.Write(ms, MagickFormat.Png);
+            Image.Dispose();
             ByteData = ms.ToArray();
         }
 
@@ -73,7 +68,7 @@ namespace csDBPF {
         /// </summary>
         /// <param name="path">File path to save to</param>
         public void SaveImage(string path) {
-            _image.SaveAsPng(path);
+            Image?.Write(path);
         }
 
         /// <summary>
@@ -81,14 +76,15 @@ namespace csDBPF {
         /// </summary>
         /// <param name="path">File path to load from</param>
         public void SetImage(string path) {
-            _image = Image.Load(new FileStream(path, FileMode.Open));
+            using var img = new MagickImage(new FileStream(path, FileMode.Open));
+            Image = img;
         }
         /// <summary>
-        /// Set this entry's image to an existing Image.
+        /// Set this entry's image to an existing MagickImage.
         /// </summary>
         /// <param name="img">Image to use</param>
-        public void SetImage(Image img) {
-            _image = img;
+        public void SetImage(MagickImage img) {
+            Image = img;
         }
     }
 }

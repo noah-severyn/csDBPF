@@ -27,14 +27,6 @@ namespace csDBPF_Test {
 
 
 
-        // 00x Misc Test methods
-        [TestClass]
-        public class _00x_MiscTests {
-            
-        }
-
-
-
         // 02x Test methods for DBPFCompression class
         [TestClass]
         public class _02x_DBPFCompression {

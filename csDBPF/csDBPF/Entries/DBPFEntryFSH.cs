@@ -1,8 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
+using ImageMagick;
 //This implementation is based off of:
 // - https://github.com/sebamarynissen/sc4/blob/main/src/core/fsh.ts
 // - https://github.com/sebamarynissen/sc4/blob/main/src/core/bitmap-decompression.ts
@@ -20,9 +19,9 @@ namespace csDBPF {
         /// </summary>
         public List<FSHEntry> Entries { get; private set; }
         /// <summary>
-        /// An image created from the first entry, if it exists.
+        /// A new image created from the first entry, if it exists. The caller must dispose it.
         /// </summary>
-        public Image<Rgba32> Image => Entries.Count > 0 ? Entries[0].Image : throw new InvalidOperationException("No image entries available");
+        public MagickImage Image => Entries.Count > 0 ? Entries[0].Image : throw new InvalidOperationException("No image entries available");
 
 
         /// <summary>
@@ -206,9 +205,9 @@ namespace csDBPF {
             /// </summary>
             public List<FSHImageData> Mipmaps { get; private set; } = [];
             /// <summary>
-            /// An image created from the first mipmap, if it exists.
+            /// A new image created from the first mipmap, if it exists. The caller must dispose it.
             /// </summary>
-            public Image<Rgba32> Image => Mipmaps.Count > 0 ? Mipmaps[0].ToImage() : throw new InvalidOperationException("No mipmaps available");
+            public MagickImage Image => Mipmaps.Count > 0 ? Mipmaps[0].ToImage() : throw new InvalidOperationException("No mipmaps available");
             
 
             /// <summary>
@@ -312,36 +311,29 @@ namespace csDBPF {
             }
 
             /// <summary>
-            /// Converts the decompressed bitmap data to a useable image format, decompressing if necessary.
+            /// Converts the decompressed bitmap data to a usable image format, decompressing if necessary.
             /// </summary>
-            /// <returns>An ImageSharp <see cref="Image{Rgba32}"/> image</returns>
-            public Image<Rgba32> ToImage() {
+            /// <returns>A new <see cref="MagickImage"/> that the caller must dispose.</returns>
+            public MagickImage ToImage() {
+                if (Width <= 0 || Height <= 0 || (long) Width * Height > int.MaxValue / 4) {
+                    throw new InvalidDataException("Invalid bitmap dimensions.");
+                }
+
                 if (Bitmap.Length == 0) {
                     Decompress();
                 }
-                
-                var image = new Image<Rgba32>(Width, Height);
-                int pixelIndex = 0;
 
-                image.ProcessPixelRows(accessor => {
-                    for (int y = 0; y < Height; y++) {
-                        Span<Rgba32> row = accessor.GetRowSpan(y);
-                        for (int x = 0; x < Width; x++) {
-                            byte r = Bitmap[pixelIndex++];
-                            byte g = Bitmap[pixelIndex++];
-                            byte b = Bitmap[pixelIndex++];
-                            byte a = Bitmap[pixelIndex++];
-                            //Channel order for DXT compressed data is BGRA instead of RGBA
-                            if (Code == BitmapType.DXT1 || Code == BitmapType.DXT3) {
-                                row[x] = new Rgba32(b, g, r, a); 
-                            } else {
-                                row[x] = new Rgba32(r, g, b, a);
-                            }
-                            
-                        }
-                    }
-                });
-                return image;
+                if ((long) Width * Height * 4 > Bitmap.Length) {
+                    throw new InvalidDataException("Insufficient bitmap data.");
+                }
+
+                var settings = new MagickReadSettings {
+                    Width = (uint) Width,
+                    Height = (uint) Height,
+                    Depth = 8,
+                    Format = Code == BitmapType.DXT1 || Code == BitmapType.DXT3 ? MagickFormat.Bgra : MagickFormat.Rgba
+                };
+                return new MagickImage(Bitmap, settings);
             }
 
 
