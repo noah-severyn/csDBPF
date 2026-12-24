@@ -1,6 +1,5 @@
 ﻿using System;
 using System.IO;
-using System.Linq;
 using csDBPF;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
