@@ -45,7 +45,7 @@ namespace csDBPF {
                 ByteData = QFS.Decompress(ByteData);
             }
 
-            using var PNGImage = new MagickImage(ByteData);
+            Image = new MagickImage(ByteData);
             IsDecoded = true;
         }
 
@@ -76,8 +76,7 @@ namespace csDBPF {
         /// </summary>
         /// <param name="path">File path to load from</param>
         public void SetImage(string path) {
-            using var img = new MagickImage(new FileStream(path, FileMode.Open));
-            Image = img;
+            Image = new MagickImage(new FileStream(path, FileMode.Open));
         }
         /// <summary>
         /// Set this entry's image to an existing MagickImage.
