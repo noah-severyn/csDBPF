@@ -88,7 +88,7 @@ namespace csDBPF {
         /// <inheritdoc/>
         public override string ToString() {
 			StringBuilder sb = new StringBuilder();
-			sb.Append($"ID: 0x{DBPFUtil.ToHexString(ID)}, ");
+			sb.Append($"ID: {DBPFUtil.ToHexString(ID)}, ");
 			sb.Append($"Type: {DataType}, ");
 			sb.Append($"Reps: {NumberOfReps}, ");
 			sb.Append($"Value: {_dataValues}");
@@ -152,8 +152,8 @@ namespace csDBPF {
 			if (Encoding == DBPF.Encoding.Text) {
 				StringBuilder sb = new StringBuilder();
 				XMLExemplarProperty xmlprop = XMLProperties.GetXMLProperty(ID);
-				sb.Append($"0x{DBPFUtil.ToHexString(ID)}:{{\"{xmlprop.Name}\"}}=String:1:{{");
-				sb.Append($"\"{_dataValues.ToString()}\"");
+				sb.Append($"{DBPFUtil.ToHexString(ID)}:{{\"{xmlprop.Name}\"}}=String:1:{{");
+				sb.Append($"\"{new string(_dataValues)}\"");
 				sb.Append("}\r\n");
 				return ByteArrayHelper.ToBytes(sb.ToString(), true);
 			} else {

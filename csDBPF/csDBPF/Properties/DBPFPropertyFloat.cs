@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 
 namespace csDBPF {
@@ -93,7 +94,7 @@ namespace csDBPF {
         /// <inheritdoc/>
         public override string ToString() {
 			StringBuilder sb = new StringBuilder();
-			sb.Append($"ID: 0x{DBPFUtil.ToHexString(ID)}, ");
+			sb.Append($"ID: {DBPFUtil.ToHexString(ID)}, ");
 			sb.Append($"Type: {DataType}, ");
 			sb.Append($"Reps: {NumberOfReps}, ");
 			sb.Append($"Values: {_dataValues.ToString()}");
@@ -175,14 +176,14 @@ namespace csDBPF {
 			if (Encoding == DBPF.Encoding.Text) {
 				StringBuilder sb = new StringBuilder();
 				XMLExemplarProperty xmlprop = XMLProperties.GetXMLProperty(ID);
-				sb.Append($"0x{DBPFUtil.ToHexString(ID)}:{{\"{xmlprop.Name}\"}}=Float32:{NumberOfReps}:{{");
+				sb.Append($"{DBPFUtil.ToHexString(ID)}:{{\"{xmlprop.Name}\"}}=Float32:{NumberOfReps}:{{");
 				for (int idx = 0; idx < _dataValues.Length; idx++) {
-					sb.Append(_dataValues[idx]);
+					sb.Append(_dataValues[idx].ToString(CultureInfo.InvariantCulture));
 					if (idx != _dataValues.Length - 1) {
 						sb.Append(',');
 					}
 				}
-				sb.Append("}}\r\n");
+				sb.Append("}\r\n");
 				return ByteArrayHelper.ToBytes(sb.ToString(), true);
 			} else {
 				List<byte> bytes = new List<byte>();

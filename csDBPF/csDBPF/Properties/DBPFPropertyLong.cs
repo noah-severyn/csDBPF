@@ -99,7 +99,7 @@ namespace csDBPF {
         /// <inheritdoc/>
         public override string ToString() {
 			StringBuilder sb = new StringBuilder();
-			sb.Append($"ID: 0x{DBPFUtil.ToHexString(ID)}, ");
+			sb.Append($"ID: {DBPFUtil.ToHexString(ID)}, ");
 			sb.Append($"Type: {DataType}, ");
 			sb.Append($"Reps: {NumberOfReps}, ");
 			sb.Append($"Values: {_dataValues.ToString()}");
@@ -232,14 +232,14 @@ namespace csDBPF {
 			if (Encoding == DBPF.Encoding.Text) {
 				StringBuilder sb = new StringBuilder();
 				XMLExemplarProperty xmlprop = XMLProperties.GetXMLProperty(ID);
-				sb.Append($"0x{DBPFUtil.ToHexString(ID)}:{{\"{xmlprop.Name}\"}}={LookupDataTypeName(DataType)}:{NumberOfReps}:{{");
+				sb.Append($"{DBPFUtil.ToHexString(ID)}:{{\"{xmlprop.Name}\"}}={LookupDataTypeName(DataType)}:{NumberOfReps}:{{");
 				for (int idx = 0; idx < _dataValues.Length; idx++) {
-					sb.Append($"0x{DBPFUtil.ToHexString(_dataValues[idx], LookupDataTypeLength(DataType) * 2)}");
+					sb.Append($"{DBPFUtil.ToHexString(_dataValues[idx], LookupDataTypeLength(DataType) * 2)}");
 					if (idx != _dataValues.Length - 1) {
 						sb.Append(',');
 					}
 				}
-				sb.Append("}}\r\n");
+				sb.Append("}\r\n");
 				return ByteArrayHelper.ToBytes(sb.ToString(), true);
 			} else {
 				List<byte> bytes = [];

@@ -201,14 +201,14 @@ namespace csDBPF {
 			ushort valueType = BitConverter.ToUInt16(dData, offset);
             DBPFProperty.PropertyDataType dataType = (DBPFProperty.PropertyDataType) valueType;
 			if (dataType is DBPFProperty.PropertyDataType.UNKNOWN) {
-				LogError($"Property 0x{DBPFUtil.ToHexString(propertyID)} has invalid data type. Unable to decode property.");
+				LogError($"Property {DBPFUtil.ToHexString(propertyID)} has invalid data type. Unable to decode property.");
                 return null;
             }
 			offset += 2;
 
 			//Get the property keyType
 			if (offset + 2 > dData.Length) {
-                LogError($"Property 0x{DBPFUtil.ToHexString(propertyID)} has invalid key type. Unable to decode property.");
+                LogError($"Property {DBPFUtil.ToHexString(propertyID)} has invalid key type. Unable to decode property.");
                 return null; 
 			}
 			ushort keyType = BitConverter.ToUInt16(dData, offset);
@@ -429,10 +429,10 @@ namespace csDBPF {
 
                 StringBuilder sb = new StringBuilder();
                 sb.Append(id + "\r\n");
-                sb.Append($"ParentCohort=Key:{{0x{DBPFUtil.ToHexString(ParentCohort.TypeID)},0x{DBPFUtil.ToHexString(ParentCohort.GroupID)},0x{DBPFUtil.ToHexString(ParentCohort.InstanceID)}}}\r\n");
-                sb.Append($"PropCount=0x{DBPFUtil.ToHexString(ListOfProperties.Count)}\r\n");
+                sb.Append($"ParentCohort=Key:{{{DBPFUtil.ToHexString(ParentCohort.TypeID)},{DBPFUtil.ToHexString(ParentCohort.GroupID)},{DBPFUtil.ToHexString(ParentCohort.InstanceID)}}}\r\n");
+                sb.Append($"PropCount={DBPFUtil.ToHexString(ListOfProperties.Count)}\r\n");
                 foreach (DBPFProperty prop in ListOfProperties.Values) {
-                    sb.Append(prop.ToBytes());
+                    sb.Append(ByteArrayHelper.ToAString(prop.ToBytes()));
                 }
                 ByteData = ByteArrayHelper.ToBytes(sb.ToString(), true);
                 UncompressedSize = (uint) ByteData.Length;
