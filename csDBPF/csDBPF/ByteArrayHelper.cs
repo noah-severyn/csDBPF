@@ -251,7 +251,7 @@ namespace csDBPF {
             if (encoding == DBPF.Encoding.Binary) {
                 return BinaryPrimitives.ReadSingleBigEndian(data.AsSpan(offset, length));
             } else {
-                _ = float.TryParse(ToAString(data, offset, length), out float result);
+                _ = float.TryParse(ToAString(data, offset, length), NumberStyles.Float, CultureInfo.InvariantCulture, out float result);
                 return result;
             }
         }
